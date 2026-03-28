@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FIRDAUS HUB v25 - Ultimate Masterpiece</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&family=Amiri&display=swap');
+
+        :root {
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --msia-blue: #000066;
+            --msia-yellow: #ffcc00;
+            --mouse-x: 50%;
+            --mouse-y: 50%;
+            --font-sm: clamp(0.7rem, 0.8vw + 0.5rem, 0.9rem);
+            --font-base: clamp(0.85rem, 1vw + 0.7rem, 1.1rem);
+        }
+
+        body {
+            margin: 0; font-family: 'Poppins', sans-serif;
+            min-height: 100vh; color: white; overflow-x: hidden;
+            background-color: #01012a; perspective: 1500px;
+            touch-action: manipulation;
+        }
+
+        /* SPOTLIGHT */
+        .spotlight {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 999;
+            background: radial-gradient(circle at var(--mouse-x) var(--mouse-y), rgba(255,204,0,0.12) 0%, transparent 45%);
+        }
+
+        /* MALAYSIAN FLAG BACKGROUND */
+        .flag-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+            background: linear-gradient(rgba(0,0,102,0.85), rgba(0,0,102,0.85)),
+                        url('https://upload.wikimedia.org/wikipedia/commons/6/66/Flag_of_Malaysia.svg');
+            background-size: cover; background-position: center; filter: blur(1px) brightness(0.35);
+        }
+
+        .flag-wave {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: linear-gradient(45deg, rgba(255,255,255,0.02) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.02) 75%, transparent 75%, transparent);
+            background-size: 100px 100px; animation: wave 15s linear infinite; opacity: 0.3;
+        }
+        @keyframes wave { 0% { background-position: 0 0; } 100% { background-position: 1000px 500px; } }
+
+        /* GLASS CARD 3D */
+        .glass-card {
+            background: var(--glass); backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--glass-border); border-radius: clamp(20px, 4vw, 35px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.05);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden; width: 100%;
+        }
+
+        .neo-input {
+            background: rgba(0,0,0,0.6); border: 1px solid var(--glass-border);
+            border-radius: 14px; padding: 14px; color: var(--msia-yellow);
+            width: 100%; outline: none; font-family: 'Orbitron', sans-serif;
+            font-size: var(--font-sm); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .nav-btn {
+            padding: clamp(6px, 1.5vw, 12px); border-radius: 18px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+            transition: 0.3s; font-size: clamp(0.5rem, 1vw, 0.65rem); font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .nav-btn.active { background: var(--msia-yellow); color: var(--msia-blue); box-shadow: 0 0 25px var(--msia-yellow); border-color: transparent; }
+
+        .ticker-font { font-family: 'Orbitron', sans-serif; }
+        .arabic-text { font-family: 'Amiri', serif; line-height: 2.2; text-align: right; }
+        
+        .tab-content { display: none; }
+        .active-tab { display: block; animation: zoomIn 0.5s ease; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .price-up { color: #4ade80; }
+        .price-down { color: #f87171; }
+
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--msia-yellow); border-radius: 10px; }
+
+        /* LIVE GRAPH SVG */
+        .live-graph {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 40%;
+            z-index: 0; opacity: 0.3; pointer-events: none;
+        }
+        .graph-path { fill: none; stroke: var(--msia-yellow); stroke-width: 2.5; transition: d 1s ease-in-out; }
+
+        /* CALC COMPONENTS */
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .c-btn { padding: 18px; border-radius: 15px; background: rgba(255,255,255,0.1); font-weight: bold; font-family: 'Orbitron'; transition: 0.2s; font-size: 1.1rem; }
+        .c-btn:active { transform: scale(0.9); background: var(--msia-yellow); color: #000; }
+        .c-op { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+        
+        #math-notes-box {
+            width: 100%; min-height: 250px; background: rgba(0,0,0,0.5);
+            border: 1px dashed rgba(255,255,255,0.3); border-radius: 20px;
+            padding: 20px; font-family: 'Courier New', monospace; color: #4ade80;
+            outline: none; font-size: 1.3rem; line-height: 1.8;
+        }
+
+        .v-image-container {
+            position: absolute; bottom: 0; right: 0; width: clamp(120px, 18vw, 240px);
+            opacity: 0.15; pointer-events: none; transition: 0.5s; filter: drop-shadow(0 0 10px gold);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="spotlight"></div>
+    <div class="flag-bg"></div>
+    <div class="flag-wave"></div>
+
+    <div class="max-w-[1500px] mx-auto p-2 md:p-6 lg:p-8">
+        <!-- HEADER -->
+        <header class="glass-card p-4 md:p-8 mb-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="text-center md:text-left">
+                <div class="flex items-center gap-3 justify-center md:justify-start">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/6/66/Flag_of_Malaysia.svg" class="w-10 md:w-16 shadow-2xl" alt="MY">
+                    <h1 class="text-2xl md:text-5xl font-black tracking-tighter uppercase italic">FIRDAUS HUB</h1>
+                </div>
+                <p id="live-date" class="text-[9px] md:text-xs text-yellow-400 font-bold uppercase tracking-widest mt-2">SABTU, 28 MAC 2026</p>
+            </div>
+            <div class="bg-black/60 px-8 py-4 rounded-3xl border-l-4 border-yellow-400 text-center shadow-2xl">
+                <div id="live-clock" class="text-xl md:text-4xl font-bold ticker-font text-yellow-400">00:00:00 AM</div>
+                <p class="text-[8px] md:text-[10px] opacity-60 tracking-widest uppercase mt-1">Malaysia Standard Time</p>
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav class="grid grid-cols-6 gap-1 md:gap-4 mb-8">
+            <button onclick="handleNav('fuel-tab')" id="btn-fuel" class="nav-btn active"><i class="fas fa-gas-pump mb-1 md:text-2xl"></i><span>MINYAK</span></button>
+            <button onclick="handleNav('finance-tab')" id="btn-finance" class="nav-btn"><i class="fas fa-exchange-alt mb-1 md:text-2xl"></i><span>FINANCE</span></button>
+            <button onclick="handleNav('calc-tab')" id="btn-calc" class="nav-btn"><i class="fas fa-calculator mb-1 md:text-2xl"></i><span>CALC</span></button>
+            <button onclick="handleNav('gold-tab')" id="btn-gold" class="nav-btn"><i class="fas fa-coins mb-1 md:text-2xl"></i><span>EMAS</span></button>
+            <button onclick="handleNav('prayer-tab')" id="btn-prayer" class="nav-btn"><i class="fas fa-mosque mb-1 md:text-2xl"></i><span>SOLAT</span></button>
+            <button onclick="handleNav('quran-tab')" id="btn-quran" class="nav-btn"><i class="fas fa-book-open mb-1 md:text-2xl"></i><span>QURAN</span></button>
+        </nav>
+
+        <main>
+            <!-- TAB: MINYAK (FIXED SPECS & LOGIC) -->
+            <div id="fuel-tab" class="tab-content active-tab">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-6 md:p-10 relative">
+                        <img id="vehicle-img" src="https://img.icons8.com/color/512/car.png" class="v-image-container" alt="Vehicle">
+                        <h2 class="text-xl md:text-2xl font-bold text-yellow-400 mb-8 uppercase tracking-widest">Kalkulator Isian Pintar</h2>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="text-[10px] font-bold opacity-60 uppercase">Pilih Model Kenderaan:</label>
+                                <select id="car-model" class="neo-input mt-2" onchange="triggerFX(); calcFuel();">
+                                    <optgroup label="TRUCK / SUV / MAZDA">
+                                        <option value="ranger">Ford Ranger (80L / 1000KM)</option>
+                                        <option value="cx5">Mazda CX-5 (58L / 625KM)</option>
+                                        <option value="cx3">Mazda CX-3 (48L / 650KM)</option>
+                                    </optgroup>
+                                    <optgroup label="PERODUA">
+                                        <option value="myvi">Perodua Myvi (36L / 550KM)</option>
+                                        <option value="bezza">Perodua Bezza (36L / 750KM)</option>
+                                        <option value="axia">Perodua Axia (36L / 725KM)</option>
+                                        <option value="alza2021">Alza 2021 (42L / 460KM)</option>
+                                        <option value="alza2014">Alza 2014 (42L / 475KM)</option>
+                                    </optgroup>
+                                    <optgroup label="HONDA">
+                                        <option value="city">Honda City (40L / 600KM)</option>
+                                        <option value="civic">Honda Civic 1.5T (47L / 500KM)</option>
+                                    </optgroup>
+                                    <optgroup label="MOTOSIKAL">
+                                        <option value="rs150r">Honda RS150R (4.5L / 165KM)</option>
+                                        <option value="y15zr">Yamaha Y15ZR (4.2L / 140KM)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold opacity-60 uppercase">Baki KM Di Meter:</label>
+                                <input type="number" id="fuel-km" class="neo-input mt-2" placeholder="Masukkan baki jarak" oninput="calcFuel()">
+                            </div>
+                            <div class="p-10 bg-black/60 rounded-3xl text-center border-t-4 border-yellow-400 shadow-2xl">
+                                <p id="fuel-liters" class="text-5xl md:text-7xl font-bold text-yellow-400 ticker-font">0.00 L</p>
+                                <p class="text-[10px] opacity-60 uppercase mt-2">Liter Perlu Ditambah (Isian Penuh)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 md:p-10">
+                        <h2 class="text-xl md:text-2xl font-bold text-white mb-8 uppercase">Anggaran Kos (RM)</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between p-4 bg-white/5 rounded-2xl border border-white/10"><span>RON95 Subsidi (1.99)</span><b id="res-95sub" class="text-green-400 ticker-font">0.00</b></div>
+                            <div class="flex justify-between p-4 bg-white/5 rounded-2xl border border-white/10"><span>RON95 Market (3.87)</span><b id="res-95non" class="text-red-400 ticker-font">0.00</b></div>
+                            <div class="flex justify-between p-4 bg-white/5 rounded-2xl border border-yellow-400/20 text-yellow-400"><span>RON97 Premium (5.15)</span><b id="res-97" class="ticker-font">0.00</b></div>
+                            <div class="flex justify-between p-4 bg-white/5 rounded-2xl border border-white/10"><span>Diesel B10/B20 (5.52)</span><b id="res-db10" class="ticker-font">0.00</b></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: FINANCE (XE.COM FIX) -->
+            <div id="finance-tab" class="tab-content">
+                <div class="glass-card p-6 md:p-10 relative overflow-hidden">
+                    <svg class="live-graph"><path class="graph-path" id="graph-FINANCE" d="M0,50 L100,50" /></svg>
+                    <h2 class="text-xl md:text-2xl font-bold text-yellow-400 mb-10 text-center uppercase tracking-widest relative z-10">XE.com Live Market Terminal</h2>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+                        <div class="p-5 bg-black/60 rounded-3xl border border-yellow-400/40">
+                            <label class="text-[9px] font-bold opacity-60 uppercase">USD (Dollar)</label>
+                            <input type="number" id="input-USD" class="neo-input mt-1" oninput="multiConvert('USD')">
+                            <p class="text-[8px] mt-2 ticker-font opacity-50">Base: Mid-market rate</p>
+                        </div>
+                        <div class="p-5 bg-white/5 rounded-3xl border border-white/10">
+                            <label class="text-[9px] font-bold opacity-60 uppercase">MYR (Ringgit)</label>
+                            <input type="number" id="input-MYR" class="neo-input mt-1" oninput="multiConvert('MYR')">
+                            <p id="tick-MYR" class="text-[8px] mt-2 ticker-font text-green-400">1 USD = 4.0129</p>
+                        </div>
+                        <div class="p-5 bg-white/5 rounded-3xl border border-white/10">
+                            <label class="text-[9px] font-bold opacity-60 uppercase">IDR (Rupiah)</label>
+                            <input type="number" id="input-IDR" class="neo-input mt-1" oninput="multiConvert('IDR')">
+                        </div>
+                        <div class="p-5 bg-white/5 rounded-3xl border border-white/10">
+                            <label class="text-[9px] font-bold opacity-60 uppercase">CNY (Yuen)</label>
+                            <input type="number" id="input-CNY" class="neo-input mt-1" oninput="multiConvert('CNY')">
+                        </div>
+                        <div class="p-5 bg-white/5 rounded-3xl border border-white/10">
+                            <label class="text-[9px] font-bold opacity-60 uppercase text-sky-400">THB (Thai Bath)</label>
+                            <input type="number" id="input-THB" class="neo-input mt-1" oninput="multiConvert('THB')">
+                        </div>
+                        <div class="p-5 bg-black/80 rounded-3xl border border-orange-500/50">
+                            <label class="text-[9px] font-bold text-orange-400 uppercase">Bitcoin (BTC)</label>
+                            <input type="number" id="input-BTC" class="neo-input text-orange-400 mt-1" step="0.00000001" oninput="multiConvert('BTC')">
+                        </div>
+                        <div class="p-5 bg-black/80 rounded-3xl border border-purple-500/50">
+                            <label class="text-[9px] font-bold text-purple-400 uppercase">Solana (SOL)</label>
+                            <input type="number" id="input-SOL" class="neo-input text-purple-400 mt-1" step="0.00000001" oninput="multiConvert('SOL')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: GOLD (AUTO CALC FIX) -->
+            <div id="gold-tab" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-10 relative overflow-hidden">
+                        <svg class="live-graph"><path class="graph-path" id="graph-GOLD" d="M0,18 Q30,5 60,15 T100,18" /></svg>
+                        <h2 class="text-2xl font-bold text-yellow-500 mb-8 uppercase text-center relative z-10">Emas Live Auto-Fix</h2>
+                        <div class="grid grid-cols-2 gap-4 mb-8 text-center relative z-10">
+                            <div class="p-6 bg-black/50 rounded-3xl border border-yellow-500/20">
+                                <p class="text-[9px] opacity-60 uppercase">999 (24K)</p>
+                                <p id="live-gold-999" class="text-xl md:text-2xl font-bold ticker-font text-yellow-500">583.457</p>
+                            </div>
+                            <div class="p-6 bg-black/50 rounded-3xl border border-orange-500/20">
+                                <p class="text-[9px] opacity-60 uppercase">916 (22K)</p>
+                                <p id="live-gold-916" class="text-xl md:text-2xl font-bold ticker-font text-orange-400">533.339</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4 relative z-10">
+                            <select id="gold-type-sel" class="neo-input" onchange="calcGold()">
+                                <option value="999">Emas 999 (24K)</option>
+                                <option value="916">Emas 916 (22K)</option>
+                            </select>
+                            <input type="number" id="gold-weight" class="neo-input" placeholder="Masukkan Berat (Gram)" oninput="calcGold()">
+                            <div class="p-10 bg-black/60 rounded-3xl text-center border-t-4 border-yellow-500 mt-6 shadow-2xl">
+                                <p id="gold-total-res" class="text-4xl md:text-6xl font-bold text-yellow-500 ticker-font">RM 0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-10 flex flex-col justify-center text-center">
+                        <h2 class="text-2xl font-bold text-emerald-400 mb-6 uppercase">Gaji Sejam</h2>
+                        <input type="number" id="salary-input" class="neo-input mb-4 text-center" placeholder="Gaji Bulanan (RM)" oninput="calcSalary()">
+                        <div class="p-14 bg-black/60 rounded-[40px] border-l-8 border-emerald-500 shadow-2xl">
+                            <p id="salary-res" class="text-5xl md:text-7xl font-bold text-emerald-400 ticker-font">RM 0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB: CALCULATOR HUB -->
+            <div id="calc-tab" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-8">
+                        <div class="flex gap-4 mb-6">
+                            <button onclick="switchCalc('std')" id="sw-std" class="text-xs font-bold text-sky-400">STANDARD</button>
+                            <button onclick="switchCalc('sci')" id="sw-sci" class="text-xs font-bold opacity-50">SCIENTIFIC</button>
+                        </div>
+                        <input type="text" id="calc-display" class="neo-input text-right text-4xl mb-6" readonly value="0">
+                        <div class="calc-grid">
+                            <button class="c-btn c-op" onclick="calcClear()">AC</button>
+                            <button class="c-btn c-op sci-btn" onclick="calcAppend('Math.sin(')" style="display:none">sin</button>
+                            <button class="c-btn c-op sci-btn" onclick="calcAppend('Math.sqrt(')" style="display:none">√</button>
+                            <button class="c-btn c-op" onclick="calcAppend('/')">÷</button>
+                            <button class="c-btn" onclick="calcAppend('7')">7</button>
+                            <button class="c-btn" onclick="calcAppend('8')">8</button>
+                            <button class="c-btn" onclick="calcAppend('9')">9</button>
+                            <button class="c-btn c-op" onclick="calcAppend('*')">×</button>
+                            <button class="c-btn" onclick="calcAppend('4')">4</button>
+                            <button class="c-btn" onclick="calcAppend('5')">5</button>
+                            <button class="c-btn" onclick="calcAppend('6')">6</button>
+                            <button class="c-btn c-op" onclick="calcAppend('-')">-</button>
+                            <button class="c-btn" onclick="calcAppend('1')">1</button>
+                            <button class="c-btn" onclick="calcAppend('2')">2</button>
+                            <button class="c-btn" onclick="calcAppend('3')">3</button>
+                            <button class="c-btn c-op" onclick="calcAppend('+')">+</button>
+                            <button class="c-btn" onclick="calcAppend('0')">0</button>
+                            <button class="c-btn" onclick="calcAppend('.')">.</button>
+                            <button class="c-btn bg-sky-500 col-span-2 text-white" onclick="calcSolve()">=</button>
+                        </div>
+                    </div>
+                    <div class="glass-card p-8">
+                        <h2 class="text-xl font-bold text-emerald-400 mb-4 uppercase">Smart Math Notes</h2>
+                        <textarea id="math-notes-box" placeholder="Taip di sini... cth: (100 + 50) * 4 =" oninput="solveMathNotes()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OTHER TABS -->
+            <div id="prayer-tab" class="tab-content">
+                <div class="glass-card p-4 md:p-8">
+                    <h2 class="text-xl md:text-2xl font-bold text-yellow-400 mb-8 text-center uppercase">Waktu Solat Dunia</h2>
+                    <div class="overflow-x-auto custom-scroll">
+                        <table class="w-full text-left text-[11px] md:text-sm">
+                            <thead class="bg-black/70 text-yellow-400 uppercase">
+                                <tr><th class="p-4">Kota</th><th>Subuh</th><th>Zohor</th><th>Asar</th><th class="bg-yellow-400/20 text-white">Maghrib</th><th>Isyak</th></tr>
+                            </thead>
+                            <tbody id="world-prayer-body" class="divide-y divide-white/5 bg-black/20"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quran-tab" class="tab-content">
+                <div class="glass-card p-6 md:p-10 text-center">
+                    <select id="surah-select" class="neo-input md:w-96 mx-auto mb-10" onchange="loadSurah()"></select>
+                    <div id="quran-container" class="max-h-[60vh] overflow-y-auto custom-scroll p-4 md:p-10 bg-black/60 rounded-[40px] border border-white/5 shadow-inner">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <audio id="click-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+
+    <script>
+        // --- SPOTLIGHT TRACKING ---
+        document.addEventListener('mousemove', e => {
+            document.documentElement.style.setProperty('--mouse-x', `${(e.clientX/window.innerWidth)*100}%`);
+            document.documentElement.style.setProperty('--mouse-y', `${(e.clientY/window.innerHeight)*100}%`);
+        });
+
+        // --- GLOBAL DATA & SPECS ---
+        let baseRates = { USD: 1, MYR: 4.01299968, IDR: 15725.5, CNY: 7.23, THB: 35.85, BTC: 0.000015, SOL: 0.0075 };
+        let gold999 = 583.457;
+
+        const CAR_SPECS = {
+            ranger: { tank: 80, fc: 12.5, img: 'https://img.icons8.com/color/512/pickup-car.png' },
+            myvi: { tank: 36, fc: 15.28, img: 'https://img.icons8.com/color/512/hatchback.png' },
+            alza2014: { tank: 42, fc: 11.31, img: 'https://img.icons8.com/color/512/minivan.png' },
+            alza2021: { tank: 42, fc: 10.95, img: 'https://img.icons8.com/color/512/minivan.png' },
+            bezza: { tank: 36, fc: 20.83, img: 'https://img.icons8.com/color/512/sedan.png' },
+            city: { tank: 40, fc: 15.0, img: 'https://img.icons8.com/color/512/sedan.png' },
+            civic: { tank: 47, fc: 10.64, img: 'https://img.icons8.com/color/512/car.png' },
+            axia: { tank: 36, fc: 20.14, img: 'https://img.icons8.com/color/512/hatchback.png' },
+            rs150r: { tank: 4.5, fc: 36.67, img: 'https://img.icons8.com/color/512/motorcycle.png' },
+            y15zr: { tank: 4.2, fc: 33.33, img: 'https://img.icons8.com/color/512/motorcycle.png' },
+            cx3: { tank: 48, fc: 13.54, img: 'https://img.icons8.com/color/512/suv.png' },
+            cx5: { tank: 58, fc: 10.77, img: 'https://img.icons8.com/color/512/suv.png' }
+        };
+        const FUEL_PRICES = { sub95: 1.99, non95: 3.87, r97: 5.15, db10: 5.52 };
+
+        // --- TICKER & GRAPH SIMULATION ---
+        function updateGraph(id) {
+            const path = document.getElementById(`graph-${id}`);
+            if(!path) return;
+            let points = [];
+            for (let i = 0; i <= 10; i++) points.push(`${i*10},${Math.random() * 80 + 10}`);
+            path.setAttribute('d', `M0,100 L${points.join(' L')} L100,100 Z`);
+        }
+
+        setInterval(() => {
+            gold999 += (Math.random() * 0.04 - 0.02);
+            Object.keys(baseRates).forEach(c => {
+                if(c !== 'USD') baseRates[c] += (baseRates[c] * (Math.random() * 0.0006 - 0.0003));
+            });
+            document.getElementById('live-gold-999').innerText = gold999.toFixed(3);
+            document.getElementById('live-gold-916').innerText = (gold999 * 0.9161).toFixed(3);
+            document.getElementById('tick-MYR').innerText = `1 USD = ${baseRates.MYR.toFixed(4)} MYR`;
+            
+            ['FINANCE', 'GOLD'].forEach(id => updateGraph(id));
+            calcGold();
+            updateClock();
+        }, 1000);
+
+        // --- CORE FUNCTIONS ---
+        function triggerFX() {
+            const s = document.getElementById('click-sound'); s.currentTime = 0; s.play();
+            if (navigator.vibrate) navigator.vibrate(40);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleTimeString('ms-MY', { 
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true 
+            }).toUpperCase();
+            document.getElementById('live-date').innerText = now.toLocaleDateString('ms-MY', { 
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+            }).toUpperCase();
+        }
+
+        function calcFuel() {
+            const m = document.getElementById('car-model').value;
+            const km = parseFloat(document.getElementById('fuel-km').value) || 0;
+            const s = CAR_SPECS[m];
+            const liters = Math.max(0, s.tank - (km / s.fc));
+            
+            document.getElementById('vehicle-img').src = s.img;
+            document.getElementById('fuel-liters').innerText = liters.toFixed(2) + " L";
+            document.getElementById('res-95sub').innerText = (liters * FUEL_PRICES.sub95).toFixed(2);
+            document.getElementById('res-95non').innerText = (liters * FUEL_PRICES.non95).toFixed(2);
+            document.getElementById('res-97').innerText = (liters * FUEL_PRICES.r97).toFixed(2);
+            document.getElementById('res-db10').innerText = (liters * FUEL_PRICES.db10).toFixed(2);
+        }
+
+        function multiConvert(source) {
+            const val = parseFloat(document.getElementById(`input-${source}`).value);
+            if(isNaN(val)) return;
+            let usdVal = val / baseRates[source];
+            ['MYR','USD','IDR','CNY','THB','BTC','SOL'].forEach(c => {
+                const el = document.getElementById(`input-${c}`);
+                if(c !== source && el) {
+                    let res = usdVal * baseRates[c];
+                    el.value = (c === 'BTC' || c === 'SOL') ? res.toFixed(8) : (c === 'IDR' ? res.toFixed(0) : res.toFixed(2));
+                }
+            });
+        }
+
+        function calcGold() {
+            const w = parseFloat(document.getElementById('gold-weight').value) || 0;
+            const t = document.getElementById('gold-type-sel').value;
+            const p = t === '999' ? gold999 : gold999 * 0.9161;
+            document.getElementById('gold-total-res').innerText = "RM " + (w * p).toLocaleString(undefined, {minimumFractionDigits:2});
+        }
+
+        function calcSalary() {
+            const s = parseFloat(document.getElementById('salary-input').value) || 0;
+            document.getElementById('salary-res').innerText = "RM " + ((s * 12) / 2504).toFixed(2);
+        }
+
+        // --- CALCULATOR ENGINE ---
+        let cExp = "";
+        function switchCalc(mode) {
+            triggerFX();
+            document.querySelectorAll('.sci-btn').forEach(b => b.style.display = (mode === 'sci' ? 'block' : 'none'));
+            document.getElementById('sw-std').className = mode === 'std' ? 'text-xs font-bold text-sky-400' : 'text-xs font-bold opacity-50';
+            document.getElementById('sw-sci').className = mode === 'sci' ? 'text-xs font-bold text-sky-400' : 'text-xs font-bold opacity-50';
+        }
+        function calcAppend(v) { cExp += v; document.getElementById('calc-display').value = cExp; triggerFX(); }
+        function calcClear() { cExp = ""; document.getElementById('calc-display').value = "0"; triggerFX(); }
+        function calcSolve() {
+            try { 
+                let res = eval(cExp); 
+                document.getElementById('calc-display').value = res; 
+                cExp = res.toString(); 
+            } catch(e) { document.getElementById('calc-display').value = "Error"; cExp = ""; }
+            triggerFX();
+        }
+        function solveMathNotes() {
+            const a = document.getElementById('math-notes-box');
+            const lines = a.value.split('\n');
+            const last = lines[lines.length - 1];
+            if(last.includes('=') && !last.split('=')[1].trim()) {
+                try { a.value += " " + eval(last.split('=')[0].replace(/×/g,'*').replace(/÷/g,'/')); } catch(e){}
+            }
+        }
+
+        // --- NAVIGATION ---
+        function handleNav(id) {
+            triggerFX();
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-tab'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active-tab');
+            document.getElementById('btn-' + id.split('-')[0]).classList.add('active');
+            if(id === 'prayer-tab') fetchPrayers();
+        }
+
+        async function fetchPrayers() {
+            const body = document.getElementById('world-prayer-body');
+            body.innerHTML = '<tr><td colspan="6" class="p-8 text-center opacity-40 italic uppercase">Syncing...</td></tr>';
+            const locs = [{n:"Kuala Lumpur", c:"Kuala Lumpur", co:"Malaysia", o:8}, {n:"Mekah", c:"Mecca", co:"Saudi Arabia", o:3}, {n:"London", c:"London", co:"UK", o:0}];
+            let html = '';
+            for(let l of locs) {
+                try {
+                    const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${l.c}&country=${l.co}&method=3`);
+                    const d = await res.json();
+                    const t = d.data.timings;
+                    const conv = (v) => {
+                        const [h, m] = v.split(':').map(Number);
+                        let date = new Date(); date.setHours(h - l.o + 8); date.setMinutes(m);
+                        return date.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+                    };
+                    html += `<tr class="hover:bg-white/10 border-b border-white/5"><td class="p-4 font-bold text-yellow-400">${l.n}</td><td>${conv(t.Fajr)}</td><td>${conv(t.Dhuhr)}</td><td>${conv(t.Asr)}</td><td class="bg-yellow-400/20 font-bold">${conv(t.Maghrib)}</td><td>${conv(t.Isha)}</td></tr>`;
+                } catch(e){}
+            }
+            body.innerHTML = html;
+        }
+
+        async function loadSurah() {
+            const n = document.getElementById('surah-select').value;
+            const box = document.getElementById('quran-container');
+            box.innerHTML = '<div class="mt-40 animate-pulse text-center text-xl">Memuatkan Kalamullah...</div>';
+            const [ar, ms] = await Promise.all([fetch(`https://api.alquran.cloud/v1/surah/${n}/ar.alafasy`), fetch(`https://api.alquran.cloud/v1/surah/${n}/ms.malay`)]);
+            const arD = await ar.json(), msD = await ms.json();
+            box.innerHTML = arD.data.ayahs.map((a, i) => `<div class="mb-10 p-8 bg-black/40 rounded-[40px] border border-white/10 shadow-2xl"><div class="flex justify-between items-start mb-6"><span class="bg-yellow-400 text-blue-900 text-xs px-3 py-1 rounded-full font-bold">${a.numberInSurah}</span><p class="arabic-text text-3xl text-right">${a.text}</p></div><p class="text-sky-300 text-sm italic mb-6 leading-relaxed text-left">${msD.data.ayahs[i].text}</p><audio controls class="w-full h-10 opacity-50"><source src="${a.audio}"></audio></div>`).join('');
+        }
+
+        window.onload = () => {
+            const sel = document.getElementById('surah-select');
+            fetch('https://api.alquran.cloud/v1/surah').then(r=>r.json()).then(d=>d.data.forEach(s=>{
+                let o = document.createElement('option'); o.value=s.number; o.text=`${s.number}. ${s.englishName}`; sel.add(o);
+            }));
+            updateClock();
+        };
+    </script>
+</body>
+</html>
